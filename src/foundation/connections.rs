@@ -39,8 +39,7 @@ impl Listener for LimitedListener {
             None => None,
         };
         let (stream, address) = Listener::accept(&mut self.listener).await;
-        // Without TCP_NODELAY, a small write such as a streamed chunk waits for the client's delayed
-        // ACK, about 40 ms on Linux. Reverb's listener does the same.
+        // Send each response chunk as soon as it's written, rather than wait to fill a packet...
         let _ = stream.set_nodelay(true);
 
         (
